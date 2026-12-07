@@ -1,0 +1,113 @@
+
+@import "tailwindcss";
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #F5F0E6;
+  color: #171717;
+  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+}
+
+button,
+a {
+  cursor: pointer;
+}
+
+button {
+  font: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: #C5A15A;
+  color: #111111;
+}
+
+/* Smooth Page Appearance */
+
+.page-enter {
+  animation: pageEnter 0.8s ease both;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Luxury Gold Shine */
+
+.gold-shine {
+  background: linear-gradient(
+    110deg,
+    #A17C3C 20%,
+    #F5D98B 40%,
+    #C5A15A 60%,
+    #A17C3C 80%
+  );
+  background-size: 200% auto;
+  animation: goldShine 4s linear infinite;
+}
+
+@keyframes goldShine {
+  to {
+    background-position: 200% center;
+  }
+}
+
+/* Elegant Image Hover */
+
+.luxury-image {
+  overflow: hidden;
+}
+
+.luxury-image img {
+  transition: transform 1s ease;
+}
+
+.luxury-image:hover img {
+  transform: scale(1.08);
+}
+
+/* Premium Button */
+
+.luxury-button {
+  transition: all 0.4s ease;
+}
+
+.luxury-button:hover {
+  background: #C5A15A;
+  color: #111111;
+  transform: translateY(-3px);
+}
+
+/* Reduced Motion Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
