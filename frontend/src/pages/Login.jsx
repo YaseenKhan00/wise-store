@@ -5,6 +5,8 @@ import { motion } from 'framer-motion'
 import { LockKeyhole, Mail } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+
 function Login() {
   const navigate = useNavigate()
   const { login } = useAuth()
@@ -30,7 +32,7 @@ function Login() {
     setLoading(true)
 
     try {
-      const response = await fetch('http://localhost:5000/api/auth/login', {
+      const response = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -55,7 +57,6 @@ function Login() {
 
   return (
     <main className="min-h-screen bg-[#171717] flex items-center justify-center px-6 py-16 relative overflow-hidden">
-
       <motion.div
         initial={{ opacity: 0, scale: 0.7 }}
         animate={{ opacity: 0.08, scale: 1 }}
@@ -69,9 +70,7 @@ function Login() {
         transition={{ duration: 0.8 }}
         className="relative z-10 w-full max-w-md bg-[#F5F0E6] p-8 md:p-12 shadow-2xl"
       >
-
         <div className="text-center mb-10">
-
           <motion.h1
             whileHover={{ scale: 1.08 }}
             className="font-serif text-5xl tracking-[6px] text-[#C5A15A] inline-block"
@@ -92,11 +91,9 @@ function Login() {
           <h2 className="font-serif text-3xl mt-3">
             Login To Your Account
           </h2>
-
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-7">
-
           <div>
             <label className="text-xs uppercase tracking-widest">
               Email Address
@@ -156,7 +153,6 @@ function Login() {
           >
             {loading ? 'Logging In...' : 'Login'}
           </motion.button>
-
         </form>
 
         <p className="text-center text-sm text-gray-500 mt-9">
@@ -168,7 +164,6 @@ function Login() {
             Register Now
           </Link>
         </p>
-
       </motion.div>
     </main>
   )

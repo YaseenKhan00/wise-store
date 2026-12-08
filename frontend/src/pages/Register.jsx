@@ -4,6 +4,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { User, Mail, LockKeyhole } from 'lucide-react'
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+
 function Register() {
   const navigate = useNavigate()
 
@@ -29,7 +31,7 @@ function Register() {
     setLoading(true)
 
     try {
-      const response = await fetch('http://localhost:5000/api/auth/register', {
+      const response = await fetch(`${API_URL}/auth/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -54,7 +56,6 @@ function Register() {
 
   return (
     <main className="min-h-screen bg-[#171717] flex items-center justify-center px-6 py-16 relative overflow-hidden">
-
       <motion.div
         initial={{ opacity: 0, scale: 0.7 }}
         animate={{ opacity: 0.08, scale: 1 }}
@@ -68,9 +69,7 @@ function Register() {
         transition={{ duration: 0.8 }}
         className="relative z-10 w-full max-w-md bg-[#F5F0E6] p-8 md:p-12 shadow-2xl"
       >
-
         <div className="text-center mb-10">
-
           <motion.h1
             whileHover={{ scale: 1.08 }}
             className="font-serif text-5xl tracking-[6px] text-[#C5A15A] inline-block"
@@ -91,11 +90,9 @@ function Register() {
           <h2 className="font-serif text-3xl mt-3">
             Create Your Account
           </h2>
-
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-7">
-
           <div>
             <label className="text-xs uppercase tracking-widest">
               Full Name
@@ -176,7 +173,6 @@ function Register() {
           >
             {loading ? 'Creating Account...' : 'Create Account'}
           </motion.button>
-
         </form>
 
         <p className="text-center text-sm text-gray-500 mt-9">
@@ -188,7 +184,6 @@ function Register() {
             Login Now
           </Link>
         </p>
-
       </motion.div>
     </main>
   )
