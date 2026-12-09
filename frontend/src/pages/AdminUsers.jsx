@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from 'react'
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+
 function AdminUsers() {
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
@@ -11,7 +13,7 @@ function AdminUsers() {
       try {
         const token = localStorage.getItem('wise-token')
 
-        const response = await fetch('http://localhost:5000/api/users', {
+        const response = await fetch(`${API_URL}/users`, {
           headers: {
             Authorization: `Bearer ${token}`
           }
