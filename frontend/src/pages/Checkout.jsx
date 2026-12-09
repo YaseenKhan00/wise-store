@@ -6,6 +6,8 @@ import { ShieldCheck, Truck, ShoppingBag } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+
 function Checkout() {
   const navigate = useNavigate()
   const { cart, totalPrice, clearCart } = useCart()
@@ -47,7 +49,7 @@ function Checkout() {
     try {
       setLoading(true)
 
-      const response = await fetch('http://localhost:5000/api/orders', {
+      const response = await fetch(`${API_URL}/orders`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -83,15 +85,10 @@ function Checkout() {
     return (
       <main className="min-h-screen bg-[#F5F0E6] flex flex-col items-center justify-center px-6">
         <ShoppingBag size={55} className="text-[#A17C3C] mb-5" />
-
-        <h1 className="font-serif text-3xl">
-          Your Cart Is Empty
-        </h1>
-
+        <h1 className="font-serif text-3xl">Your Cart Is Empty</h1>
         <p className="text-gray-500 mt-3">
           Add some products before checkout.
         </p>
-
         <Link
           to="/shop"
           className="bg-[#171717] text-white px-8 py-4 mt-7 text-xs tracking-widest uppercase"
@@ -104,43 +101,35 @@ function Checkout() {
 
   return (
     <main className="bg-[#F5F0E6] min-h-screen py-16 px-6">
-
       <div className="max-w-[1200px] mx-auto">
-
         <div className="text-center mb-14">
           <p className="text-[#A17C3C] text-xs tracking-[5px] uppercase">
             WISE LUXURY
           </p>
-
           <h1 className="font-serif text-4xl md:text-5xl mt-4">
             Secure Checkout
           </h1>
-
           <p className="text-gray-500 text-sm mt-4">
             Complete your details to place your order.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-
           <motion.form
             onSubmit={handleSubmit}
             initial={{ opacity: 0, y: 25 }}
             animate={{ opacity: 1, y: 0 }}
             className="lg:col-span-2 bg-white p-7 md:p-10 shadow-sm"
           >
-
             <h2 className="font-serif text-2xl mb-8">
               Delivery Information
             </h2>
 
             <div className="space-y-6">
-
               <div>
                 <label className="text-xs uppercase tracking-widest">
                   Full Name
                 </label>
-
                 <input
                   type="text"
                   name="customerName"
@@ -156,7 +145,6 @@ function Checkout() {
                 <label className="text-xs uppercase tracking-widest">
                   Phone Number
                 </label>
-
                 <input
                   type="tel"
                   name="phone"
@@ -173,7 +161,6 @@ function Checkout() {
                 <label className="text-xs uppercase tracking-widest">
                   Delivery Address
                 </label>
-
                 <textarea
                   name="address"
                   value={formData.address}
@@ -189,7 +176,6 @@ function Checkout() {
                 <label className="text-xs uppercase tracking-widest">
                   City
                 </label>
-
                 <input
                   type="text"
                   name="city"
@@ -200,18 +186,13 @@ function Checkout() {
                   placeholder="Enter your city"
                 />
               </div>
-
             </div>
 
             <div className="border border-[#C5A15A] bg-[#F5F0E6] p-5 mt-9">
               <div className="flex items-center gap-3">
                 <Truck className="text-[#A17C3C]" />
-
                 <div>
-                  <h3 className="font-medium">
-                    Cash on Delivery
-                  </h3>
-
+                  <h3 className="font-medium">Cash on Delivery</h3>
                   <p className="text-xs text-gray-500 mt-1">
                     Pay when your order arrives.
                   </p>
@@ -235,16 +216,13 @@ function Checkout() {
 
             <div className="flex items-center justify-center gap-2 text-gray-500 mt-5">
               <ShieldCheck size={17} />
-
               <p className="text-xs">
                 Your order information is securely submitted.
               </p>
             </div>
-
           </motion.form>
 
           <div className="bg-[#171717] text-white p-7 md:p-9 h-fit">
-
             <h2 className="font-serif text-2xl mb-8">
               Order Summary
             </h2>
@@ -252,27 +230,20 @@ function Checkout() {
             <div className="space-y-6">
               {cart.map((item) => (
                 <div key={item._id} className="flex gap-4">
-
                   <img
                     src={item.image}
                     alt={item.name}
                     className="w-16 h-20 object-cover"
                   />
-
                   <div className="flex-1">
-                    <h3 className="text-sm">
-                      {item.name}
-                    </h3>
-
+                    <h3 className="text-sm">{item.name}</h3>
                     <p className="text-gray-400 text-xs mt-2">
                       Quantity: {item.quantity}
                     </p>
-
                     <p className="text-[#C5A15A] text-sm mt-2">
                       Rs. {(item.price * item.quantity).toLocaleString()}
                     </p>
                   </div>
-
                 </div>
               ))}
             </div>
@@ -281,7 +252,6 @@ function Checkout() {
               <span className="text-gray-400 text-sm">
                 Total Amount
               </span>
-
               <span className="text-[#C5A15A] text-xl">
                 Rs. {totalPrice.toLocaleString()}
               </span>
@@ -290,9 +260,7 @@ function Checkout() {
             <p className="text-gray-400 text-xs mt-5">
               Payment Method: Cash on Delivery
             </p>
-
           </div>
-
         </div>
       </div>
     </main>
