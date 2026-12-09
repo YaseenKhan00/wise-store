@@ -7,7 +7,9 @@ const getDashboardStats = async (req, res) => {
   try {
     const totalOrders = await Order.countDocuments()
     const totalProducts = await Product.countDocuments()
-    const totalCustomers = await User.countDocuments()
+    const totalCustomers = await User.countDocuments({
+      role: 'customer'
+    })
 
     const sales = await Order.aggregate([
       {
@@ -28,8 +30,9 @@ const getDashboardStats = async (req, res) => {
       : 0
 
     const recentOrders = await Order.find()
+      .populate('user', 'name email')
+      .populate('items.product', 'name')
       .sort({ createdAt: -1 })
-      .limit(5)
 
     res.json({
       success: true,
@@ -49,7 +52,6 @@ const getDashboardStats = async (req, res) => {
   }
 }
 
-// Update Order Status
 const updateOrderStatus = async (req, res) => {
   try {
     const { status } = req.body
