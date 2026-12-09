@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Plus, Pencil, Trash2, Package, ArrowLeft, X } from 'lucide-react'
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+
 function AdminProducts() {
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
@@ -21,9 +23,24 @@ function AdminProducts() {
     stock: ''
   })
 
+  const resetForm = () => {
+    setFormData({
+      name: '',
+      description: '',
+      price: '',
+      category: '',
+      image: '',
+      stock: ''
+    })
+    setEditingId(null)
+  }
+
   const fetchProducts = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/products')
+      setLoading(true)
+      setError('')
+
+      const response = await fetch(`${API_URL}/products`)
       const data = await response.json()
 
       if (!response.ok) {
@@ -32,7 +49,11 @@ function AdminProducts() {
 
       setProducts(data.products || [])
     } catch (error) {
-      setError(error.message)
+      setError(
+        error.message === 'Failed to fetch'
+          ? 'Server se connection nahi ho raha. Please try again.'
+          : error.message
+      )
     } finally {
       setLoading(false)
     }
@@ -84,8 +105,8 @@ function AdminProducts() {
 
       const response = await fetch(
         editingId
-          ? `http://localhost:5000/api/products/${editingId}`
-          : 'http://localhost:5000/api/products',
+          ? `${API_URL}/products/${editingId}`
+          : `${API_URL}/products`,
         {
           method: editingId ? 'PUT' : 'POST',
           headers: {
@@ -112,17 +133,7 @@ function AdminProducts() {
           : 'Product successfully added!'
       )
 
-      setEditingId(null)
-
-      setFormData({
-        name: '',
-        description: '',
-        price: '',
-        category: '',
-        image: '',
-        stock: ''
-      })
-
+      resetForm()
       setShowForm(false)
       await fetchProducts()
     } catch (error) {
@@ -150,7 +161,7 @@ function AdminProducts() {
       }
 
       const response = await fetch(
-        `http://localhost:5000/api/products/${productId}`,
+        `${API_URL}/products/${productId}`,
         {
           method: 'DELETE',
           headers: {
@@ -174,17 +185,8 @@ function AdminProducts() {
 
   const handleCloseForm = () => {
     setShowForm(false)
-    setEditingId(null)
+    resetForm()
     setError('')
-
-    setFormData({
-      name: '',
-      description: '',
-      price: '',
-      category: '',
-      image: '',
-      stock: ''
-    })
   }
 
   return (
