@@ -24,108 +24,117 @@ import { CartProvider } from './context/CartContext'
 import { WishlistProvider } from './context/WishlistContext'
 import { AuthProvider, useAuth } from './context/AuthContext'
 
-function ProtectedRoute({ children }) {
-  const { user } = useAuth()
-
-  return user ? children : <Navigate to="/login" replace />
-}
-
 function PublicRoute({ children }) {
   const { user } = useAuth()
 
-  return user ? <Navigate to="/" replace /> : children
+  if (user?.role === 'admin') {
+    return <Navigate to="/admin" replace />
+  }
+
+  if (user) {
+    return <Navigate to="/" replace />
+  }
+
+  return children
+}
+
+function CustomerRoute({ children }) {
+  const { user } = useAuth()
+
+  return user?.role === 'admin'
+    ? <Navigate to="/admin" replace />
+    : children
+}
+
+function ProtectedRoute({ children }) {
+  const { user } = useAuth()
+
+  if (!user) return <Navigate to="/login" replace />
+
+  if (user.role === 'admin') {
+    return <Navigate to="/admin" replace />
+  }
+
+  return children
 }
 
 function AdminRoute({ children }) {
   const { user } = useAuth()
 
-  return user?.role === 'admin'
+  if (!user) return <Navigate to="/login" replace />
+
+  return user.role === 'admin'
     ? children
     : <Navigate to="/" replace />
+}
+
+function StoreLayout() {
+  return (
+    <>
+      <Navbar />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/shop" element={<Shop />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/product/:id" element={<ProductDetails />} />
+
+        <Route
+          path="/cart"
+          element={<ProtectedRoute><Cart /></ProtectedRoute>}
+        />
+
+        <Route
+          path="/checkout"
+          element={<ProtectedRoute><Checkout /></ProtectedRoute>}
+        />
+
+        <Route
+          path="/my-orders"
+          element={<ProtectedRoute><MyOrders /></ProtectedRoute>}
+        />
+
+        <Route
+          path="/wishlist"
+          element={<ProtectedRoute><Wishlist /></ProtectedRoute>}
+        />
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <Footer />
+    </>
+  )
 }
 
 function AppRoutes() {
   return (
     <Routes>
+      <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+      <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
+
       <Route
-        path="/login"
-        element={
-          <PublicRoute>
-            <Login />
-          </PublicRoute>
-        }
+        path="/admin"
+        element={<AdminRoute><><Navbar /><AdminDashboard /><Footer /></></AdminRoute>}
       />
 
       <Route
-        path="/register"
-        element={
-          <PublicRoute>
-            <Register />
-          </PublicRoute>
-        }
+        path="/admin/products"
+        element={<AdminRoute><><Navbar /><AdminProducts /><Footer /></></AdminRoute>}
       />
 
       <Route
-        path="*"
-        element={
-          <ProtectedRoute>
-            <>
-              <Navbar />
+        path="/admin/users"
+        element={<AdminRoute><><Navbar /><AdminUsers /><Footer /></></AdminRoute>}
+      />
 
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/shop" element={<Shop />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/cart" element={<Cart />} />
-                <Route path="/checkout" element={<Checkout />} />
-                <Route path="/my-orders" element={<MyOrders />} />
+      <Route
+        path="/admin/messages"
+        element={<AdminRoute><><Navbar /><AdminMessages /><Footer /></></AdminRoute>}
+      />
 
-                <Route
-                  path="/admin"
-                  element={
-                    <AdminRoute>
-                      <AdminDashboard />
-                    </AdminRoute>
-                  }
-                />
-
-                <Route
-                  path="/admin/products"
-                  element={
-                    <AdminRoute>
-                      <AdminProducts />
-                    </AdminRoute>
-                  }
-                />
-
-                <Route
-                  path="/admin/users"
-                  element={
-                    <AdminRoute>
-                      <AdminUsers />
-                    </AdminRoute>
-                  }
-                />
-
-                <Route
-                  path="/admin/messages"
-                  element={
-                    <AdminRoute>
-                      <AdminMessages />
-                    </AdminRoute>
-                  }
-                />
-
-                <Route path="/wishlist" element={<Wishlist />} />
-                <Route path="/product/:id" element={<ProductDetails />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-
-              <Footer />
-            </>
-          </ProtectedRoute>
-        }
+      <Route
+        path="/*"
+        element={<CustomerRoute><StoreLayout /></CustomerRoute>}
       />
     </Routes>
   )
