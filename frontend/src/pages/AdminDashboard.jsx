@@ -7,9 +7,12 @@ import {
   Users,
   TrendingUp,
   UserRound,
-  Mail
+  Mail,
+  RefreshCw
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 
 function AdminDashboard() {
   const navigate = useNavigate()
@@ -31,14 +34,11 @@ function AdminDashboard() {
     try {
       const token = localStorage.getItem('wise-token')
 
-      const response = await fetch(
-        'http://localhost:5000/api/admin/stats',
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
+      const response = await fetch(`${API_URL}/admin/stats`, {
+        headers: {
+          Authorization: `Bearer ${token}`
         }
-      )
+      })
 
       const data = await response.json()
 
@@ -68,7 +68,7 @@ function AdminDashboard() {
       const token = localStorage.getItem('wise-token')
 
       const response = await fetch(
-        `http://localhost:5000/api/admin/orders/${orderId}/status`,
+        `${API_URL}/admin/orders/${orderId}/status`,
         {
           method: 'PATCH',
           headers: {
@@ -125,7 +125,7 @@ function AdminDashboard() {
   ]
 
   return (
-    <main className="min-h-screen bg-[#F5F0E6] px-6 py-14">
+    <main className="min-h-screen bg-[#F5F0E6] px-4 md:px-6 py-10 md:py-14">
       <div className="max-w-[1300px] mx-auto">
 
         <div className="mb-12">
@@ -157,13 +157,29 @@ function AdminDashboard() {
               <Mail size={18} />
               Contact Messages
             </button>
+
+            <button
+              onClick={fetchDashboard}
+              className="flex items-center gap-2 border border-[#171717] px-6 py-3 hover:bg-[#171717] hover:text-white transition"
+            >
+              <RefreshCw size={18} />
+              Refresh Orders
+            </button>
           </div>
         </div>
 
         {loading ? (
           <p className="text-center py-20">Loading dashboard...</p>
         ) : error ? (
-          <p className="text-center py-20 text-red-600">{error}</p>
+          <div className="text-center py-20">
+            <p className="text-red-600 mb-4">{error}</p>
+            <button
+              onClick={fetchDashboard}
+              className="bg-[#171717] text-white px-6 py-3"
+            >
+              Try Again
+            </button>
+          </div>
         ) : (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
@@ -179,10 +195,7 @@ function AdminDashboard() {
                     className="bg-white p-7 shadow-sm"
                   >
                     <div className="flex justify-between items-center">
-                      <p className="text-gray-500 text-sm">
-                        {card.title}
-                      </p>
-
+                      <p className="text-gray-500 text-sm">{card.title}</p>
                       <Icon className="text-[#A17C3C]" size={24} />
                     </div>
 
@@ -196,7 +209,7 @@ function AdminDashboard() {
 
             <div className="bg-white mt-12 p-6 md:p-9 shadow-sm">
               <h2 className="font-serif text-2xl mb-7">
-                Recent Orders
+                All Customer Orders ({recentOrders.length})
               </h2>
 
               {message && (
@@ -208,65 +221,130 @@ function AdminDashboard() {
               {recentOrders.length === 0 ? (
                 <p className="text-gray-500">No orders found.</p>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left min-w-[850px]">
-                    <thead>
-                      <tr className="border-b text-xs uppercase tracking-widest text-gray-500">
-                        <th className="py-4">Order ID</th>
-                        <th className="py-4">Customer</th>
-                        <th className="py-4">Amount</th>
-                        <th className="py-4">Status</th>
-                        <th className="py-4">Update Status</th>
-                      </tr>
-                    </thead>
+                <div className="space-y-7">
+                  {recentOrders.map((order) => (
+                    <div
+                      key={order._id}
+                      className="border border-gray-200 p-5 md:p-7"
+                    >
+                      <div className="flex flex-wrap justify-between gap-4 border-b pb-5">
+                        <div>
+                          <p className="text-xs text-gray-500 uppercase tracking-wider">
+                            Order ID
+                          </p>
+                          <p className="font-medium mt-1">
+                            #{order._id.slice(-8)}
+                          </p>
+                          <p className="text-xs text-gray-500 mt-2">
+                            {new Date(order.createdAt).toLocaleString('en-PK')}
+                          </p>
+                        </div>
 
-                    <tbody>
-                      {recentOrders.map((order) => (
-                        <tr key={order._id} className="border-b last:border-0">
-                          <td className="py-5 text-sm">
-                            {order._id.slice(-8)}
-                          </td>
+                        <div>
+                          <p className="text-xs text-gray-500 uppercase tracking-wider">
+                            Order Status
+                          </p>
+                          <select
+                            value={order.status}
+                            disabled={updatingOrder === order._id}
+                            onChange={(e) =>
+                              updateStatus(order._id, e.target.value)
+                            }
+                            className="border border-gray-300 px-3 py-2 mt-2 text-sm outline-none focus:border-[#A17C3C] disabled:opacity-50"
+                          >
+                            <option value="Pending">Pending</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Shipped">Shipped</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
+                          </select>
 
-                          <td className="py-5 text-sm">
-                            {order.customerName}
-                          </td>
+                          {updatingOrder === order._id && (
+                            <p className="text-xs text-gray-500 mt-2">
+                              Updating...
+                            </p>
+                          )}
+                        </div>
+                      </div>
 
-                          <td className="py-5 text-sm font-medium">
-                            Rs. {Number(order.totalAmount).toLocaleString('en-PK')}
-                          </td>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-7 py-6 border-b">
+                        <div>
+                          <h3 className="font-semibold mb-3">
+                            Customer Details
+                          </h3>
+                          <p className="text-sm text-gray-600">
+                            Name: {order.customerName}
+                          </p>
+                          <p className="text-sm text-gray-600 mt-2">
+                            Phone: {order.phone}
+                          </p>
+                          <p className="text-sm text-gray-600 mt-2">
+                            Address: {order.address}
+                          </p>
+                          <p className="text-sm text-gray-600 mt-2">
+                            City: {order.city}
+                          </p>
+                          <p className="text-sm text-gray-600 mt-2 break-all">
+                            Email: {order.user?.email || 'Not available'}
+                          </p>
+                        </div>
 
-                          <td className="py-5">
-                            <span className="bg-yellow-100 text-yellow-700 px-3 py-2 text-xs">
-                              {order.status}
-                            </span>
-                          </td>
+                        <div>
+                          <h3 className="font-semibold mb-3">
+                            Payment Details
+                          </h3>
+                          <p className="text-sm text-gray-600">
+                            Payment: {order.paymentMethod}
+                          </p>
+                          <p className="text-lg font-semibold mt-3">
+                            Total: Rs. {Number(order.totalAmount).toLocaleString('en-PK')}
+                          </p>
+                        </div>
+                      </div>
 
-                          <td className="py-5">
-                            <select
-                              value={order.status}
-                              disabled={updatingOrder === order._id}
-                              onChange={(e) =>
-                                updateStatus(order._id, e.target.value)
-                              }
-                              className="border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#A17C3C] disabled:opacity-50"
+                      <div className="pt-6">
+                        <h3 className="font-semibold mb-4">
+                          Ordered Products
+                        </h3>
+
+                        <div className="space-y-4">
+                          {order.items?.map((item, index) => (
+                            <div
+                              key={item._id || index}
+                              className="flex items-center gap-4 border-b last:border-0 pb-4"
                             >
-                              <option value="Pending">Pending</option>
-                              <option value="Confirmed">Confirmed</option>
-                              <option value="Shipped">Shipped</option>
-                              <option value="Delivered">Delivered</option>
-                              <option value="Cancelled">Cancelled</option>
-                            </select>
+                              {item.image && (
+                                <img
+                                  src={item.image}
+                                  alt={item.name}
+                                  className="w-16 h-16 object-cover bg-gray-100"
+                                />
+                              )}
 
-                            {updatingOrder === order._id && (
-                              <p className="text-xs text-gray-500 mt-2">
-                                Updating...
+                              <div className="flex-1">
+                                <p className="font-medium text-sm">
+                                  {item.name}
+                                </p>
+                                <p className="text-xs text-gray-500 mt-1">
+                                  Quantity: {item.quantity}
+                                </p>
+                              </div>
+
+                              <p className="text-sm font-medium">
+                                Rs. {(Number(item.price) * Number(item.quantity)).toLocaleString('en-PK')}
                               </p>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="mt-5 text-right">
+                        <span className="text-xs text-gray-500">
+                          Cash on Delivery
+                        </span>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>

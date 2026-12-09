@@ -47,7 +47,10 @@ function Login() {
       }
 
       login(data.user, data.token)
-      navigate('/', { replace: true })
+
+      navigate(data.user?.role === 'admin' ? '/admin' : '/', {
+        replace: true
+      })
     } catch (error) {
       setError(error.message)
     } finally {
