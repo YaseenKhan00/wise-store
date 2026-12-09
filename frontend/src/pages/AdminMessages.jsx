@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react'
 import { Mail, Trash2, CheckCircle } from 'lucide-react'
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+
 function AdminMessages() {
   const [messages, setMessages] = useState([])
   const [loading, setLoading] = useState(true)
@@ -10,9 +12,11 @@ function AdminMessages() {
 
   const fetchMessages = async () => {
     try {
+      setLoading(true)
+      setError('')
       const token = localStorage.getItem('wise-token')
 
-      const response = await fetch('http://localhost:5000/api/contact', {
+      const response = await fetch(`${API_URL}/contact`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -40,15 +44,12 @@ function AdminMessages() {
     try {
       const token = localStorage.getItem('wise-token')
 
-      const response = await fetch(
-        `http://localhost:5000/api/contact/${id}/read`,
-        {
-          method: 'PATCH',
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
+      const response = await fetch(`${API_URL}/contact/${id}/read`, {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${token}`
         }
-      )
+      })
 
       const data = await response.json()
 
@@ -76,15 +77,12 @@ function AdminMessages() {
     try {
       const token = localStorage.getItem('wise-token')
 
-      const response = await fetch(
-        `http://localhost:5000/api/contact/${id}`,
-        {
-          method: 'DELETE',
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
+      const response = await fetch(`${API_URL}/contact/${id}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${token}`
         }
-      )
+      })
 
       const data = await response.json()
 
@@ -113,7 +111,6 @@ function AdminMessages() {
   return (
     <main className="min-h-screen bg-[#F5F0E6] px-6 py-14">
       <div className="max-w-6xl mx-auto">
-
         <div className="mb-10">
           <p className="text-[#A17C3C] text-xs tracking-[5px] uppercase">
             WISE STORE MANAGEMENT
@@ -142,33 +139,22 @@ function AdminMessages() {
         ) : (
           <div className="space-y-5">
             {messages.map((item) => (
-              <div
-                key={item._id}
-                className="bg-white p-6 md:p-8 shadow-sm"
-              >
+              <div key={item._id} className="bg-white p-6 md:p-8 shadow-sm">
                 <div className="flex flex-col md:flex-row md:justify-between gap-4">
-
                   <div>
                     <div className="flex items-center gap-3 flex-wrap">
-                      <h2 className="font-serif text-2xl">
-                        {item.name}
-                      </h2>
+                      <h2 className="font-serif text-2xl">{item.name}</h2>
 
-                      <span
-                        className={`px-3 py-1 text-xs ${
-                          item.isRead
-                            ? 'bg-green-100 text-green-700'
-                            : 'bg-yellow-100 text-yellow-700'
-                        }`}
-                      >
+                      <span className={`px-3 py-1 text-xs ${
+                        item.isRead
+                          ? 'bg-green-100 text-green-700'
+                          : 'bg-yellow-100 text-yellow-700'
+                      }`}>
                         {item.isRead ? 'Read' : 'Unread'}
                       </span>
                     </div>
 
-                    <p className="text-sm text-gray-500 mt-2">
-                      {item.email}
-                    </p>
-
+                    <p className="text-sm text-gray-500 mt-2">{item.email}</p>
                     <p className="text-sm text-gray-400 mt-1">
                       {new Date(item.createdAt).toLocaleString()}
                     </p>
@@ -178,7 +164,7 @@ function AdminMessages() {
                     {!item.isRead && (
                       <button
                         onClick={() => markAsRead(item._id)}
-                        className="flex items-center gap-2 bg-green-700 text-white px-4 py-2 text-sm hover:bg-green-800"
+                        className="flex items-center gap-2 bg-green-700 text-white px-4 py-2 text-sm"
                       >
                         <CheckCircle size={16} />
                         Mark Read
@@ -187,20 +173,16 @@ function AdminMessages() {
 
                     <button
                       onClick={() => deleteMessage(item._id)}
-                      className="flex items-center gap-2 bg-red-600 text-white px-4 py-2 text-sm hover:bg-red-700"
+                      className="flex items-center gap-2 bg-red-600 text-white px-4 py-2 text-sm"
                     >
                       <Trash2 size={16} />
                       Delete
                     </button>
                   </div>
-
                 </div>
 
                 <div className="mt-6 border-t pt-5">
-                  <h3 className="font-semibold text-lg">
-                    {item.subject}
-                  </h3>
-
+                  <h3 className="font-semibold text-lg">{item.subject}</h3>
                   <p className="text-gray-600 mt-3 whitespace-pre-wrap">
                     {item.message}
                   </p>
@@ -209,7 +191,6 @@ function AdminMessages() {
             ))}
           </div>
         )}
-
       </div>
     </main>
   )
